@@ -1,7 +1,6 @@
 # pysatgeo
 
-[![PyPI version](https://img.shields.io/pypi/v/pysatgeo.svg)](https://pypi.org/project/pysatgeo/)
-[![conda-forge version](https://img.shields.io/conda/vn/conda-forge/pysatgeo.svg)](https://anaconda.org/conda-forge/pysatgeo)
+[![PyPI version](https://img.shields.io/pypi/v/pysatgeo?cacheSeconds=300)](https://pypi.org/project/pysatgeo/)
 [![Linux build](https://github.com/JPPereira93/pysatgeo/actions/workflows/ubuntu.yml/badge.svg)](https://github.com/JPPereira93/pysatgeo/actions/workflows/ubuntu.yml)
 
 A Python toolkit for raster and vector geospatial processing and Earth observation
@@ -76,6 +75,7 @@ existing output path. Work on copies when using in-place functions.
 - [Documentation](https://jppereira93.github.io/pysatgeo/)
 - [Usage examples](https://jppereira93.github.io/pysatgeo/usage/)
 - [Contributing](CONTRIBUTING.md)
+- [AI contributor guidance](AGENTS.md)
 - [Changelog](CHANGELOG.md)
 - [Issues](https://github.com/JPPereira93/pysatgeo/issues)
 
