@@ -2,7 +2,7 @@
 
 ## Core package
 
-Install the latest release from PyPI:
+Python 3.10 or later is required. Install the latest release from PyPI:
 
 ```bash
 pip install pysatgeo
@@ -15,9 +15,11 @@ the standalone GDAL command-line tools or GDAL Python bindings.
 
 ## GDAL-dependent functions
 
-Some existing raster, vector and terrain functions call GDAL commands (such as
-`gdalwarp` and `gdaldem`) or use `osgeo.gdal`. Use a geospatial Conda environment
-for these functions, especially on Windows:
+The core installation covers raster alignment, stacking, clipping, rasterizing,
+polygonizing, raster analysis and other local methods. Four functions need the
+standalone GDAL installation: `reproject_clip_resample_tiff` (gdalwarp),
+`calculate_slope` and `calculate_aspect` (gdaldem), and
+`idw_interpolation` (Python bindings). Use Conda for these functions, especially on Windows:
 
 ```bash
 conda create -n pysatgeo -c conda-forge python=3.11 gdal pip

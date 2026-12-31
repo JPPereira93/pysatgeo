@@ -15,6 +15,9 @@ The package is intentionally small and organized by topic:
 - `pysatgeo.terrain` for DEM-related helpers
 - `pysatgeo.sampling` for point generation and raster sampling
 - `pysatgeo.ranking` for simple ranking and AHP calculations
+- `pysatgeo.styles` for QGIS color ramps
+- `pysatgeo.netcdf` for NetCDF tabular export
+- `pysatgeo.gee` for optional Earth Engine integrations
 
 ## Current Shape Of The Repo
 

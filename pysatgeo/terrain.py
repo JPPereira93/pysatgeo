@@ -2,53 +2,63 @@
 
 import os
 import subprocess
-import sys
 
 import geopandas as gpd
+import numpy as np
+import rasterio
+from rasterio.fill import fillnodata
+from rasterio.shutil import copy as copy_raster
 
 
 def _require_gdal():
-    """Import GDAL only when a function actually needs the Python bindings."""
+    """Import GDAL only when the Python bindings are needed."""
     try:
         from osgeo import gdal
     except ImportError as exc:
         raise ImportError(
-            "GDAL Python bindings are required for this function. "
-            "Install GDAL in the current environment."
+            "GDAL Python bindings are required for IDW interpolation. "
+            "Install compatible GDAL bindings in the current environment."
         ) from exc
     return gdal
 
 
 def idw_interpolation(input_geojson, output_raster, zfield, aoi_path):
-    """Perform IDW interpolation on point data clipped to an AOI extent."""
-    gdal = _require_gdal()
+    """Perform GDAL IDW interpolation over the AOI extent in the point CRS."""
+    points = gpd.read_file(input_geojson)
     aoi = gpd.read_file(aoi_path)
-    aoi_bounds = aoi.total_bounds
-    gdal.Grid(
-        output_raster,
-        input_geojson,
+    if points.crs is None or aoi.crs is None:
+        raise ValueError("Point and AOI data must both have a CRS")
+    if points.empty or aoi.empty:
+        raise ValueError("Point and AOI data must not be empty")
+    if zfield not in points:
+        raise ValueError(f"Unknown interpolation field: {zfield}")
+    if not points.geometry.geom_type.eq("Point").all():
+        raise ValueError("IDW requires point geometries")
+    aoi_bounds = aoi.to_crs(points.crs).total_bounds
+    gdal = _require_gdal()
+    dataset = gdal.Grid(
+        os.fspath(output_raster),
+        os.fspath(input_geojson),
         zfield=zfield,
         algorithm="invdist",
         outputBounds=aoi_bounds,
+        outputSRS=points.crs.to_wkt(),
     )
+    if dataset is None:
+        raise RuntimeError("GDAL failed to create the interpolated raster")
+    dataset = None
     return output_raster
 
 
 def convert_hgt_to_tiff(hgt_file, tiff_file):
-    """Convert an HGT raster into GeoTIFF format."""
-    gdal = _require_gdal()
-    dataset = gdal.Open(hgt_file)
-    if dataset is None:
-        raise ValueError(f"Failed to open file {hgt_file}")
-
-    driver = gdal.GetDriverByName("GTiff")
-    driver.CreateCopy(tiff_file, dataset)
-    dataset = None
+    """Convert an HGT raster into GeoTIFF, retaining grid and NoData metadata."""
+    with rasterio.open(hgt_file) as dataset:
+        copy_raster(dataset, tiff_file, driver="GTiff")
     return tiff_file
 
 
 def calculate_slope(input_dem, output_slope):
-    """Calculate a slope raster from a DEM using gdaldem."""
+    """Calculate slope in degrees using gdaldem; use a DEM with suitable CRS units."""
     subprocess.run(
         ["gdaldem", "slope", input_dem, output_slope, "-compute_edges"], check=True
     )
@@ -56,7 +66,7 @@ def calculate_slope(input_dem, output_slope):
 
 
 def calculate_aspect(input_dem, output_aspect):
-    """Calculate an aspect raster from a DEM using gdaldem."""
+    """Calculate aspect in degrees using gdaldem."""
     subprocess.run(
         ["gdaldem", "aspect", input_dem, output_aspect, "-compute_edges"], check=True
     )
@@ -64,23 +74,38 @@ def calculate_aspect(input_dem, output_aspect):
 
 
 def fill_no_data(input_tiff, output_tiff, max_distance=5, smoothing_iterations=0):
-    """Fill raster nodata cells using gdal_fillnodata.py."""
-    gdal_fillnodata_script = None
-    for path_dir in os.environ["PATH"].split(os.pathsep):
-        candidate = os.path.join(path_dir, "gdal_fillnodata.py")
-        if os.path.exists(candidate):
-            gdal_fillnodata_script = candidate
-            break
-
-    if not gdal_fillnodata_script:
-        raise FileNotFoundError("gdal_fillnodata.py not found in PATH")
-
-    command = [sys.executable, gdal_fillnodata_script, input_tiff, output_tiff]
-    if max_distance is not None:
-        command.extend(["-md", str(max_distance)])
-    if smoothing_iterations is not None:
-        command.extend(["-si", str(smoothing_iterations)])
-    command.extend(["-of", "GTiff"])
-
-    subprocess.run(command, check=True, text=True, capture_output=True)
+    """Interpolate NoData in all bands within a search distance measured in pixels."""
+    if max_distance is None:
+        max_distance = 100
+    if smoothing_iterations is None:
+        smoothing_iterations = 0
+    if not np.isfinite(max_distance) or max_distance <= 0:
+        raise ValueError("max_distance must be positive")
+    if (
+        not isinstance(smoothing_iterations, (int, np.integer))
+        or smoothing_iterations < 0
+    ):
+        raise ValueError("smoothing_iterations must be a non-negative integer")
+    with rasterio.open(input_tiff) as src:
+        profile = src.profile.copy()
+        values = src.read(masked=True)
+        descriptions, scales, offsets = src.descriptions, src.scales, src.offsets
+    profile.update(dtype="float32", nodata=np.nan)
+    output = values.data.astype("float32")
+    valid = ~np.ma.getmaskarray(values) & np.isfinite(output)
+    output[~valid] = np.nan
+    for band in range(output.shape[0]):
+        if not valid[band].any() or valid[band].all():
+            continue
+        output[band] = fillnodata(
+            output[band],
+            mask=valid[band].astype("uint8"),
+            max_search_distance=max_distance,
+            smoothing_iterations=smoothing_iterations,
+        )
+    with rasterio.open(output_tiff, "w", **profile) as dst:
+        dst.write(output)
+        dst.descriptions = descriptions
+        dst.scales = scales
+        dst.offsets = offsets
     return output_tiff

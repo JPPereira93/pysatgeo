@@ -3,10 +3,10 @@
 import glob
 import os
 import pandas as pd
-import subprocess
 
 import geopandas as gpd
 import rasterio
+import numpy as np
 
 
 def _read_vector(vector_path):
@@ -32,7 +32,7 @@ def _write_vector(gdf, output_path):
         gdf.to_file(output_path, driver="GPKG")
         return
     if extension == ".shp":
-        gdf.to_file(output_path)
+        gdf.to_file(output_path, driver="ESRI Shapefile")
         return
     raise ValueError(f"Unsupported output vector format: {extension}")
 
@@ -51,7 +51,9 @@ def convert_geojson_to_geoparquet(input_folder, output_folder):
     """Convert every GeoJSON file in a folder into GeoParquet format."""
     os.makedirs(output_folder, exist_ok=True)
 
-    geojson_files = [f for f in os.listdir(input_folder) if f.endswith(".geojson")]
+    geojson_files = [
+        f for f in sorted(os.listdir(input_folder)) if f.lower().endswith(".geojson")
+    ]
 
     if not geojson_files:
         print("No GeoJSON files found in the input folder.")
@@ -59,14 +61,13 @@ def convert_geojson_to_geoparquet(input_folder, output_folder):
 
     for geojson_file in geojson_files:
         input_path = os.path.join(input_folder, geojson_file)
-        output_path = os.path.join(output_folder, f"{os.path.splitext(geojson_file)[0]}.parquet")
+        output_path = os.path.join(
+            output_folder, f"{os.path.splitext(geojson_file)[0]}.parquet"
+        )
 
-        try:
-            gdf = gpd.read_file(input_path)
-            gdf.to_parquet(output_path)
-            print(f"Converted: {geojson_file} -> {os.path.basename(output_path)}")
-        except Exception as e:
-            print(f"Error processing {geojson_file}: {e}")
+        gdf = gpd.read_file(input_path)
+        gdf.to_parquet(output_path)
+        print(f"Converted: {geojson_file} -> {os.path.basename(output_path)}")
 
     print("\nConversion complete!")
 
@@ -78,7 +79,11 @@ def shift_vector_to_raster_reference(vector_path, raster_path, output_vector_pat
         raster_crs = src.crs
 
     vector_gdf = _read_vector(vector_path)
-    if vector_gdf.crs is not None and raster_crs is not None and vector_gdf.crs != raster_crs:
+    if vector_gdf.crs is None or raster_crs is None:
+        raise ValueError("Vector and raster must both have a CRS")
+    if vector_gdf.empty:
+        raise ValueError("Vector dataset is empty")
+    if vector_gdf.crs != raster_crs:
         vector_gdf = vector_gdf.to_crs(raster_crs)
 
     vector_bounds = vector_gdf.total_bounds
@@ -86,9 +91,9 @@ def shift_vector_to_raster_reference(vector_path, raster_path, output_vector_pat
     x_offset = raster_bounds[0] - vector_bounds[0]
     y_offset = raster_bounds[1] - vector_bounds[1]
 
-    print(f"X offset (m) is: {x_offset}")
-    print(f"Y offset (m) is: {y_offset}")
-    
+    print(f"X offset (CRS units): {x_offset}")
+    print(f"Y offset (CRS units): {y_offset}")
+
     vector_gdf["geometry"] = vector_gdf["geometry"].translate(
         xoff=x_offset, yoff=y_offset
     )
@@ -100,32 +105,52 @@ def shift_vector_to_raster_reference(vector_path, raster_path, output_vector_pat
 
 
 def rasterize(target_resolution, input_directory, no_data_value, field_name=None):
-    """Rasterize GeoJSON files in a directory into GeoTIFF files."""
-    for file_name in os.listdir(input_directory):
-        if file_name.endswith(".geojson"):
-            input_geojson = os.path.join(input_directory, file_name)
-            output_tif = os.path.join(
-                input_directory, file_name.replace(".geojson", ".tif")
-            )
+    """Rasterize each GeoJSON to a grid in its own CRS and resolution units."""
+    from rasterio.features import rasterize as burn
+    from rasterio.transform import from_origin
 
-            command = [
-                "gdal_rasterize",
-                "-tr",
-                str(target_resolution),
-                str(target_resolution),
-                "-of",
-                "GTiff",
-            ]
-
-            if field_name:
-                command.extend(["-a", field_name])
-            else:
-                command.extend(["-burn", "1"])
-
-            command.extend(
-                ["-a_nodata", str(no_data_value), input_geojson, output_tif]
-            )
-            subprocess.run(command, check=True)
+    if not np.isfinite(target_resolution) or target_resolution <= 0:
+        raise ValueError("target_resolution must be positive")
+    for filename in sorted(os.listdir(input_directory)):
+        if not filename.lower().endswith(".geojson"):
+            continue
+        vector = gpd.read_file(os.path.join(input_directory, filename))
+        if vector.crs is None or vector.empty:
+            raise ValueError("Vector data must be non-empty and have a CRS")
+        if field_name is not None and field_name not in vector:
+            raise ValueError(f"Unknown rasterization field: {field_name}")
+        minx, miny, maxx, maxy = vector.total_bounds
+        width = max(1, int(np.ceil((maxx - minx) / target_resolution)))
+        height = max(1, int(np.ceil((maxy - miny) / target_resolution)))
+        # Point and line coordinates on the outer edge must have a destination cell.
+        if vector.geometry.geom_type.isin(
+            ["Point", "MultiPoint", "LineString", "MultiLineString"]
+        ).any():
+            width = max(width, int(np.floor((maxx - minx) / target_resolution)) + 1)
+            height = max(height, int(np.floor((maxy - miny) / target_resolution)) + 1)
+        transform = from_origin(minx, maxy, target_resolution, target_resolution)
+        values = vector[field_name] if field_name is not None else np.ones(len(vector))
+        pixels = burn(
+            list(zip(vector.geometry, values)),
+            out_shape=(height, width),
+            fill=no_data_value,
+            transform=transform,
+            dtype="float64",
+        )
+        output = os.path.join(input_directory, os.path.splitext(filename)[0] + ".tif")
+        with rasterio.open(
+            output,
+            "w",
+            driver="GTiff",
+            width=width,
+            height=height,
+            count=1,
+            transform=transform,
+            crs=vector.crs,
+            dtype="float64",
+            nodata=no_data_value,
+        ) as dst:
+            dst.write(pixels, 1)
 
 
 def convert_pk_to_string(pk_string):
@@ -136,39 +161,63 @@ def convert_pk_to_string(pk_string):
     return f"{int(pk_string):04d}"
 
 
-def merge_vector_files(vector_dir):
-    """Merge supported vector files in a directory using `ogrmerge.py`."""
-    input_vectors = (
-        glob.glob(os.path.join(vector_dir, "*.gpkg"))
-        + glob.glob(os.path.join(vector_dir, "*.geojson"))
-        + glob.glob(os.path.join(vector_dir, "*.shp"))
-    )
+def _merge_frames(frames):
+    """Combine vector layers in the first layer's CRS."""
+    target_crs = frames[0].crs
+    if any((frame.crs is None) != (target_crs is None) for frame in frames):
+        raise ValueError("Cannot merge datasets with known and unknown CRS")
+    if target_crs is not None:
+        frames = [frame.to_crs(target_crs) for frame in frames]
+    # Normalize geometry column names before concatenating.
+    frames = [
+        (
+            frame.rename_geometry("geometry")
+            if frame.geometry.name != "geometry"
+            else frame
+        )
+        for frame in frames
+    ]
+    return gpd.GeoDataFrame(pd.concat(frames, ignore_index=True), crs=target_crs)
 
+
+def merge_vector_files(vector_dir):
+    """Merge vector files and GeoPackage layers into one dataset in the first CRS."""
+    input_vectors = []
+    for extension in ("*.gpkg", "*.geojson", "*.shp"):
+        input_vectors.extend(sorted(glob.glob(os.path.join(vector_dir, extension))))
+    input_vectors = [
+        path
+        for path in input_vectors
+        if not os.path.splitext(path)[0].endswith("_merged")
+    ]
     if not input_vectors:
         return None
-
+    frames = []
+    for path in input_vectors:
+        if path.lower().endswith(".gpkg"):
+            frames.extend(
+                gpd.read_file(path, layer=layer) for layer in gpd.list_layers(path).name
+            )
+        else:
+            frames.append(_read_vector(path))
     base_name, ext = os.path.splitext(os.path.basename(input_vectors[0]))
-    output_format_map = {
-        ".gpkg": "GPKG",
-        ".geojson": "GeoJSON",
-        ".shp": "ESRI Shapefile",
-    }
-    output_format = output_format_map.get(ext.lower(), "GPKG")
     output_file = os.path.join(vector_dir, f"{base_name}_merged{ext}")
-    merge_command = ["ogrmerge.py", "-single", "-f", output_format, "-o", output_file]
-    merge_command.extend(input_vectors)
-    subprocess.run(merge_command, check=True)
+    _write_vector(_merge_frames(frames), output_file)
     return output_file
 
 
 def merge_geoparquet_files(vector_dir):
     """Merge all GeoParquet files in a directory into one file."""
-    input_parquets = glob.glob(os.path.join(vector_dir, "*.parquet"))
+    input_parquets = sorted(
+        path
+        for path in glob.glob(os.path.join(vector_dir, "*.parquet"))
+        if not os.path.splitext(path)[0].endswith("_merged")
+    )
     if not input_parquets:
         return None
 
     geodataframes = [gpd.read_parquet(path) for path in input_parquets]
-    merged_gdf = gpd.GeoDataFrame(pd.concat(geodataframes, ignore_index=True))
+    merged_gdf = _merge_frames(geodataframes)
 
     base_filename = os.path.basename(input_parquets[0])
     base_name, ext = os.path.splitext(base_filename)
@@ -185,7 +234,9 @@ def merge_geoparquet_files(vector_dir):
 def dissolve_vector(input_vector, output_vector, dissolve_field=None):
     """Dissolve features from a vector dataset into a new output layer."""
     gdf = _read_vector(input_vector)
-    dissolved_gdf = gdf.dissolve(by=dissolve_field) if dissolve_field else gdf.dissolve()
+    dissolved_gdf = (
+        gdf.dissolve(by=dissolve_field) if dissolve_field else gdf.dissolve()
+    )
     _write_vector(dissolved_gdf, output_vector)
     return output_vector
 
@@ -196,7 +247,7 @@ def clip_vector_with_masks(input_vector_path, mask_folder, output_folder):
     valid_extensions = [".parquet", ".geojson", ".gpkg", ".shp"]
     mask_files = [
         file_name
-        for file_name in os.listdir(mask_folder)
+        for file_name in sorted(os.listdir(mask_folder))
         if os.path.splitext(file_name)[1].lower() in valid_extensions
     ]
     if not mask_files:
@@ -209,7 +260,9 @@ def clip_vector_with_masks(input_vector_path, mask_folder, output_folder):
     for mask_file in mask_files:
         mask_path = os.path.join(mask_folder, mask_file)
         mask_gdf = _read_vector(mask_path)
-        clipped_gdf = gpd.clip(input_gdf, mask_gdf)
+        if input_gdf.crs is None or mask_gdf.crs is None:
+            raise ValueError("Input and mask datasets must have a CRS")
+        clipped_gdf = gpd.clip(input_gdf, mask_gdf.to_crs(input_gdf.crs))
 
         output_name = f"{os.path.splitext(mask_file)[0]}_clipped{vector_extension}"
         output_path = os.path.join(output_folder, output_name)
@@ -219,17 +272,21 @@ def clip_vector_with_masks(input_vector_path, mask_folder, output_folder):
     return outputs
 
 
-def convert_and_buffer_vectors(input_folder, output_folder, target_epsg, buffer_distance=None):
+def convert_and_buffer_vectors(
+    input_folder, output_folder, target_epsg, buffer_distance=None
+):
     """Reproject, dissolve, and optionally buffer vector files in a directory."""
     os.makedirs(output_folder, exist_ok=True)
     outputs = []
 
-    for file_name in os.listdir(input_folder):
+    for file_name in sorted(os.listdir(input_folder)):
         if file_name.endswith((".shp", ".geojson")):
             input_path = os.path.join(input_folder, file_name)
             gdf = gpd.read_file(input_path).to_crs(epsg=target_epsg).dissolve()
 
             if buffer_distance is not None:
+                if gdf.crs.is_geographic and buffer_distance != 0:
+                    raise ValueError("Buffering requires a projected target CRS")
                 gdf["geometry"] = gdf.buffer(buffer_distance)
 
             base_name, ext = os.path.splitext(file_name)
@@ -250,7 +307,7 @@ def convert_epsg_vectors(input_folder, output_folder, target_epsg):
     os.makedirs(output_folder, exist_ok=True)
     outputs = []
 
-    for file_name in os.listdir(input_folder):
+    for file_name in sorted(os.listdir(input_folder)):
         if file_name.endswith((".shp", ".geojson")):
             input_path = os.path.join(input_folder, file_name)
             gdf = gpd.read_file(input_path).to_crs(epsg=target_epsg).dissolve()
@@ -266,4 +323,3 @@ def convert_epsg_vectors(input_folder, output_folder, target_epsg):
             outputs.append(output_path)
 
     return outputs
-

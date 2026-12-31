@@ -12,12 +12,10 @@ def test_package_has_version():
     assert pysatgeo.__version__
 
 
-
 def test_top_level_exports_are_available():
     assert callable(pysatgeo.reproject_clip_resample_tiff)
     assert callable(pysatgeo.assign_crs_to_vector)
     assert callable(pysatgeo.normalize_custom_ranking)
-
 
 
 def test_raster_module_imports():
@@ -25,11 +23,9 @@ def test_raster_module_imports():
     assert hasattr(raster, "stack_rasters")
 
 
-
 def test_vector_module_imports():
     vector = importlib.import_module("pysatgeo.vector")
     assert hasattr(vector, "assign_crs_to_vector")
-
 
 
 def test_all_public_exports_resolve():

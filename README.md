@@ -9,15 +9,16 @@ workflows, built on familiar scientific Python libraries.
 
 ## Installation
 
-Install the core package:
+Python 3.10 or later is required. Install the core package:
 
 ```bash
 pip install pysatgeo
 ```
 
-For functions that call GDAL directly (including raster reprojection, alignment
-and some terrain processing), install the GDAL command-line tools and Python
-bindings in a compatible environment. Conda-forge is recommended:
+Most raster and vector processing runs with the core installation. For the
+standalone GDAL wrappers (raster reprojection and DEM slope/aspect) and IDW
+interpolation, install the matching GDAL command-line tools and Python bindings.
+Conda-forge is recommended:
 
 ```bash
 conda create -n pysatgeo -c conda-forge python=3.11 gdal pip
@@ -65,8 +66,10 @@ from pysatgeo.vector import dissolve_vector
 | `netcdf` | Extract NetCDF values and export tables |
 | `gee` | Earth Engine image preparation and tiled exports |
 
-Some functions may modify input files in place; consult the function documentation
-before running them on original data.
+The functions `assign_crs`, `set_nodata_value`, `ssm_nan_fix` and
+`clip_raster_to_reference_extent` modify input files in place. All other
+processing functions write separate outputs unless you explicitly choose an
+existing output path. Work on copies when using in-place functions.
 
 ## Documentation and development
 

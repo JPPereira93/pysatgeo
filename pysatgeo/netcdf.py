@@ -2,70 +2,70 @@
 
 import os
 
-import geopandas as gpd
 import numpy as np
 import pandas as pd
 import xarray as xr
-from shapely.geometry import Point
 
 
 def extract_year_from_filename(filename):
     """Extract the year token from a NetCDF file name."""
-    return filename.split("_")[1]
+    tokens = os.path.basename(filename).split("_")
+    if len(tokens) < 2:
+        raise ValueError("NetCDF filename must contain an underscore-delimited year")
+    return tokens[1]
 
 
 def process_netcdf(netcdf_file, var_name):
-    """Convert one NetCDF variable into a date-indexed pixel-value table."""
+    """Convert a time/band, y, x NetCDF variable to a date-indexed pixel table.
+
+    The output retains the original two-decimal coordinate labels; if rounding
+    makes locations indistinguishable, use additional precision for those labels.
+    """
     with xr.open_dataset(netcdf_file) as dataset:
-        combined = dataset.rename({"band": "time"}).swap_dims({"time": "time"})
-        x_coords = combined["x"].values
-        y_coords = combined["y"].values
-        dates = pd.to_datetime(combined["time"].values)
-
-        all_data = []
-        xx, yy = np.meshgrid(x_coords, y_coords)
-
-        for time_index, date in enumerate(dates):
-            values = combined.isel(time=time_index)[var_name].values.flatten()
-            coordinates = np.column_stack((xx.flatten(), yy.flatten()))
-
-            for lon, lat, value in zip(
-                coordinates[:, 0], coordinates[:, 1], values
-            ):
-                all_data.append(
-                    {"geometry": Point(lon, lat), var_name: value, "Date": date}
-                )
-
-    gdf = gpd.GeoDataFrame(all_data, geometry="geometry")
-    gdf["lon"] = gdf.geometry.x
-    gdf["lat"] = gdf.geometry.y
-
-    pivot_df = gdf.pivot_table(
-        index="Date",
-        columns=["lat", "lon"],
-        values=var_name,
-        aggfunc="first",
+        if var_name not in dataset:
+            raise ValueError(f"Variable {var_name!r} not found in dataset")
+        data = dataset[var_name]
+        if "time" not in data.dims and "band" in data.dims:
+            data = data.rename({"band": "time"})
+        if set(data.dims) != {"time", "y", "x"}:
+            raise ValueError(
+                "NetCDF variable must have time (or band), y and x dimensions"
+            )
+        data = data.transpose("time", "y", "x").sortby("y").sortby("x")
+        dates = pd.to_datetime(data["time"].values)
+        x_coords = data["x"].values
+        y_coords = data["y"].values
+        values = data.values.reshape(len(dates), len(y_coords) * len(x_coords))
+    pairs = [(lat, lon) for lat in y_coords for lon in x_coords]
+    if len(set(pairs)) != len(pairs):
+        raise ValueError("Spatial coordinate values must be unique")
+    labels = [f"{var_name} ({lat:.2f}, {lon:.2f})" for lat, lon in pairs]
+    if len(set(labels)) != len(labels):
+        labels = [f"{var_name} ({lat!s}, {lon!s})" for lat, lon in pairs]
+    frame = pd.DataFrame(
+        values, index=pd.DatetimeIndex(dates, name="Date"), columns=labels
     )
-    pivot_df.columns = [
-        f"{var_name} ({lat:.2f}, {lon:.2f})" for lat, lon in pivot_df.columns
-    ]
-    return pivot_df
+    # Keep prior pivot-table behavior for repeated timestamps.
+    if frame.index.has_duplicates:
+        frame = frame.groupby(level=0).first()
+    return frame.sort_index()
 
 
 def process_all_netcdfs(netcdf_dir, save_dir, var_name, base_filename=None):
     """Process all NetCDF files in a folder and export one CSV per file."""
     output_paths = []
     output_prefix = base_filename or var_name
-
-    for netcdf_file in os.listdir(netcdf_dir):
-        if netcdf_file.endswith(".nc"):
-            year = extract_year_from_filename(netcdf_file)
-            netcdf_file_path = os.path.join(netcdf_dir, netcdf_file)
-            pivot_df = process_netcdf(netcdf_file_path, var_name)
-            output_paths.append(
-                save_to_csv(pivot_df, year, save_dir, output_prefix)
-            )
-
+    files = [
+        name for name in sorted(os.listdir(netcdf_dir)) if name.lower().endswith(".nc")
+    ]
+    years = [extract_year_from_filename(name) for name in files]
+    if len(set(years)) != len(years):
+        raise ValueError(
+            "Input filenames contain duplicate years; CSV outputs would collide"
+        )
+    for filename, year in zip(files, years):
+        frame = process_netcdf(os.path.join(netcdf_dir, filename), var_name)
+        output_paths.append(save_to_csv(frame, year, save_dir, output_prefix))
     return output_paths
 
 
@@ -74,5 +74,4 @@ def save_to_csv(pivot_df, year, save_dir, base_filename):
     os.makedirs(save_dir, exist_ok=True)
     csv_file = os.path.join(save_dir, f"{base_filename}_{year}_pixel_values.csv")
     pivot_df.to_csv(csv_file, index=True)
-    print(f"CSV file saved at: {csv_file}")
     return csv_file

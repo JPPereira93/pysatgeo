@@ -8,6 +8,7 @@ from rasterio.transform import from_origin
 @pytest.fixture
 def raster_factory():
     """Create tiny GeoTIFFs without external datasets."""
+
     def write_test_raster(path, data, crs="EPSG:4326", nodata=None):
         """Write a small single-band raster for tests."""
         height, width = data.shape
@@ -24,4 +25,5 @@ def raster_factory():
             nodata=nodata,
         ) as dst:
             dst.write(data, 1)
+
     return write_test_raster
