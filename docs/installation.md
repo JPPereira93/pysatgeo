@@ -1,55 +1,71 @@
 # Installation
 
-## Install As A Normal Package
+## Core package
 
-If you just want to use `pysatgeo` in a project, and not develop the repo
-itself, install it from PyPI:
+Python 3.10 or later is required. Install the latest release from PyPI:
 
-```powershell
+```bash
 pip install pysatgeo
+python -c "import pysatgeo; print(pysatgeo.__version__)"
 ```
 
-That installs the latest published version like any other Python dependency.
+The core installation includes the Python libraries needed for the Rasterio,
+GeoPandas, NumPy, Xarray and other local processing helpers. It does not install
+the standalone GDAL command-line tools or GDAL Python bindings.
 
-## Install In A Geospatial Conda Environment
+## GDAL-dependent functions
 
-If you are on Windows or want the safest setup for GDAL-based libraries, create
-the environment first and then install the published package into it:
+The core installation covers raster alignment, stacking, clipping, rasterizing,
+polygonizing, raster analysis and other local methods. Four functions need the
+standalone GDAL installation: `reproject_clip_resample_tiff` (gdalwarp),
+`calculate_slope` and `calculate_aspect` (gdaldem), and
+`idw_interpolation` (Python bindings). Use Conda for these functions, especially on Windows:
 
-```powershell
-conda create -n pysatgeo python=3.11 -y
+```bash
+conda create -n pysatgeo -c conda-forge python=3.11 gdal pip
 conda activate pysatgeo
-conda install -c conda-forge geopandas rasterio rioxarray gdal pyarrow shapely xarray scikit-learn matplotlib mapclassify scipy pytest -y
 pip install pysatgeo
+gdalinfo --version
+python -c "from osgeo import gdal; print(gdal.VersionInfo())"
 ```
 
-This is still a normal package install. The only difference is that the
-underlying geospatial dependencies come from Conda.
+If you already manage GDAL natively, its Python bindings must match that
+installation. The `gdal` extra is available for that setup, but it does not
+install the required native library or system commands:
 
-## Install The Latest Unreleased GitHub Version
+```bash
+pip install "pysatgeo[gdal]"
+```
 
-If you want the current GitHub code without cloning the repo locally:
+## Optional integrations
 
-```powershell
+| Extra | Purpose |
+|---|---|
+| `gee` | Earth Engine and geemap for `pysatgeo.gee`; authenticate and initialize Earth Engine separately |
+| `netcdf` | NetCDF4 file support through Xarray |
+| `chunked` | Dask arrays for raster functions accepting a chunk size |
+| `test` | Pytest for development |
+
+```bash
+pip install "pysatgeo[gee,netcdf,chunked]"
+```
+
+## Development version
+
+Install directly from GitHub without cloning:
+
+```bash
 pip install git+https://github.com/JPPereira93/pysatgeo.git
 ```
 
-## Install From Source For Development
+For local development:
 
-Only use this if you are working on the repository itself and want local edits
-to affect the installed package:
-
-```powershell
+```bash
 git clone https://github.com/JPPereira93/pysatgeo.git
 cd pysatgeo
-pip install -r requirements.txt
-pip install -e .
+pip install -e ".[test]"
+python -m pytest -q
 ```
 
-## Development Extras
-
-To build docs, run checks, or work on the package locally:
-
-```powershell
-pip install -r requirements_dev.txt
-```
+Use `conda env create -f environment.yml` for the fuller geospatial
+development environment.

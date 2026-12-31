@@ -1,12 +1,3 @@
-numpy
-pandas
-geopandas
-shapely
-rasterio
-rioxarray
-xarray
-scikit-learn
-matplotlib
-mapclassify
-pyarrow
-GDAL
+# Runtime dependencies are defined in pyproject.toml.
+# Run from the repository root.
+.

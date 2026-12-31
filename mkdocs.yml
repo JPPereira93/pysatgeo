@@ -4,7 +4,7 @@ site_author: JPPereira93
 site_url: https://JPPereira93.github.io/pysatgeo
 repo_url: https://github.com/JPPereira93/pysatgeo
 
-copyright: "Copyright &copy; 2024 - 2024 Joao Pereira"
+copyright: "Copyright &copy; Joao Pereira"
 
 theme:
     palette:
@@ -42,7 +42,7 @@ plugins:
     - mkdocs-jupyter:
           include_source: True
           ignore_h1_titles: True
-          execute: True
+          execute: False
           allow_errors: false
           ignore: ["conf.py"]
           execute_ignore: ["*ignore.ipynb"]
