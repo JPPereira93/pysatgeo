@@ -1,31 +1,160 @@
-# This workflows will upload a Python Package using Twine when a release is created
-# For more information see: https://help.github.com/en/actions/language-and-framework-guides/using-python-with-github-actions#publishing-to-package-registries
-
 name: pypi
 
 on:
-    release:
-        types: [created]
+  push:
+    branches: [main]
+    paths:
+      - pyproject.toml
+      - pysatgeo/__init__.py
+      - .github/workflows/pypi.yml
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pysatgeo-publish
+  cancel-in-progress: false
 
 jobs:
-    deploy:
-        runs-on: ubuntu-latest
+  deploy:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-        steps:
-            - uses: actions/checkout@v4
-            - name: Set up Python
-              uses: actions/setup-python@v5
-              with:
-                  python-version: "3.x"
-            - name: Install dependencies
-              run: |
-                  python -m pip install --upgrade pip
-                  pip install setuptools wheel twine build
-            - name: Build and publish
-              env:
-                  TWINE_USERNAME: ${{ secrets.PYPI_USERNAME }}
-                  TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
-              run: |
-                  python -m build
-                  python -m twine check dist/*
-                  python -m twine upload dist/*
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check release version and PyPI
+        id: version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import ast
+          import json
+          import os
+          import re
+          import subprocess
+          import tomllib
+          import urllib.error
+          import urllib.request
+          from pathlib import Path
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+          project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
+          version = project["version"]
+          versions = [
+              ast.literal_eval(node.value)
+              for node in ast.parse(Path("pysatgeo/__init__.py").read_text()).body
+              if isinstance(node, ast.Assign)
+              and any(isinstance(t, ast.Name) and t.id == "__version__" for t in node.targets)
+          ]
+          if project["name"] != "pysatgeo" or versions != [version]:
+              raise SystemExit("Package metadata and __version__ must agree.")
+          if not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", version):
+              raise SystemExit("Automatic publishing requires a stable X.Y.Z version.")
+
+          tag = f"v{version}"
+          head = git("rev-parse", "HEAD")
+          if os.environ["EVENT_NAME"] == "release":
+              if os.environ["EVENT_TAG"] != tag:
+                  raise SystemExit("Release tag does not match package version.")
+              subprocess.run(["git", "merge-base", "--is-ancestor", head, "origin/main"], check=True)
+
+          tag_ref = subprocess.run(
+              ["git", "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}"],
+              text=True, capture_output=True,
+          )
+          tagged_commit = tag_ref.stdout.strip() if tag_ref.returncode == 0 else None
+
+          try:
+              with urllib.request.urlopen(f"https://pypi.org/pypi/pysatgeo/{version}/json", timeout=30) as response:
+                  files = json.load(response)["urls"]
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+              files = []
+
+          complete = {"sdist", "bdist_wheel"} <= {f["packagetype"] for f in files}
+          if not complete and tagged_commit not in (None, head):
+              raise SystemExit(f"{tag} already points to a different commit. Do not reuse a version.")
+          if files and not complete and tagged_commit != head:
+              raise SystemExit("Partial PyPI release cannot be safely resumed without the matching tag.")
+
+          publish = not complete
+          release = publish or tagged_commit == head
+          print(f"version={version}")
+          print(f"tag={tag}")
+          print(f"publish={str(publish).lower()}")
+          print(f"release={str(release).lower()}")
+          if complete:
+              print(f"pysatgeo {version} is already on PyPI.", file=__import__("sys").stderr)
+          PY
+
+      - name: Install, test and build
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install '.[test]' build twine
+          python -m pytest -q
+          python -m build
+          python -m twine check dist/*
+
+      - name: Create immutable release tag
+        if: steps.version.outputs.publish == 'true'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if ! git show-ref --verify --quiet "refs/tags/$TAG"; then
+            git tag "$TAG"
+            git push origin "refs/tags/$TAG"
+          fi
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$(git rev-parse HEAD)"
+
+      - name: Publish to PyPI
+        if: steps.version.outputs.publish == 'true'
+        env:
+          TWINE_USERNAME: ${{ secrets.PYPI_USERNAME }}
+          TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
+        run: python -m twine upload --non-interactive --skip-existing dist/*
+
+      - name: Create GitHub release
+        if: steps.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "GitHub release $TAG already exists."
+            exit 0
+          fi
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          version = os.environ["VERSION"]
+          changelog = Path("CHANGELOG.md").read_text()
+          match = re.search(
+              rf"^## {re.escape(version)}(?:\s*\([^\n]*\))?\s*\n(.*?)(?=^## |\Z)",
+              changelog, re.M | re.S,
+          )
+          notes = match.group(1).strip() if match else "See CHANGELOG.md for changes."
+          Path("release-notes.md").write_text(notes + "\n")
+          PY
+          title="pysatgeo $VERSION"
+          if [ "$VERSION" = "1.0.1" ]; then
+            title="$title — Stabilization release"
+          fi
+          gh release create "$TAG" --verify-tag --title "$title" --notes-file release-notes.md
