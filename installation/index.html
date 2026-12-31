@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -59,7 +59,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -358,10 +358,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#install-as-a-normal-package" class="md-nav__link">
+  <a href="#core-package" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install As A Normal Package
+        Core package
       
     </span>
   </a>
@@ -369,10 +369,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#install-in-a-geospatial-conda-environment" class="md-nav__link">
+  <a href="#gdal-dependent-functions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install In A Geospatial Conda Environment
+        GDAL-dependent functions
       
     </span>
   </a>
@@ -380,10 +380,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#install-the-latest-unreleased-github-version" class="md-nav__link">
+  <a href="#optional-integrations" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install The Latest Unreleased GitHub Version
+        Optional integrations
       
     </span>
   </a>
@@ -391,21 +391,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#install-from-source-for-development" class="md-nav__link">
+  <a href="#development-version" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install From Source For Development
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#development-extras" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Development Extras
+        Development version
       
     </span>
   </a>
@@ -917,10 +906,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#install-as-a-normal-package" class="md-nav__link">
+  <a href="#core-package" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install As A Normal Package
+        Core package
       
     </span>
   </a>
@@ -928,10 +917,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#install-in-a-geospatial-conda-environment" class="md-nav__link">
+  <a href="#gdal-dependent-functions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install In A Geospatial Conda Environment
+        GDAL-dependent functions
       
     </span>
   </a>
@@ -939,10 +928,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#install-the-latest-unreleased-github-version" class="md-nav__link">
+  <a href="#optional-integrations" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install The Latest Unreleased GitHub Version
+        Optional integrations
       
     </span>
   </a>
@@ -950,21 +939,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#install-from-source-for-development" class="md-nav__link">
+  <a href="#development-version" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install From Source For Development
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#development-extras" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Development Extras
+        Development version
       
     </span>
   </a>
@@ -995,44 +973,80 @@
 
 
 <h1 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h1>
-<h2 id="install-as-a-normal-package">Install As A Normal Package<a class="headerlink" href="#install-as-a-normal-package" title="Permanent link">&para;</a></h2>
-<p>If you just want to use <code>pysatgeo</code> in a project, and not develop the repo
-itself, install it from PyPI:</p>
-<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="n">pip</span> <span class="n">install</span> <span class="n">pysatgeo</span>
+<h2 id="core-package">Core package<a class="headerlink" href="#core-package" title="Permanent link">&para;</a></h2>
+<p>Python 3.10 or later is required. Install the latest release from PyPI:</p>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span>
+<span class="normal">2</span></pre></div></td><td class="code"><div><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>pysatgeo
+python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import pysatgeo; print(pysatgeo.__version__)"</span>
 </code></pre></div></td></tr></table></div>
-<p>That installs the latest published version like any other Python dependency.</p>
-<h2 id="install-in-a-geospatial-conda-environment">Install In A Geospatial Conda Environment<a class="headerlink" href="#install-in-a-geospatial-conda-environment" title="Permanent link">&para;</a></h2>
-<p>If you are on Windows or want the safest setup for GDAL-based libraries, create
-the environment first and then install the published package into it:</p>
+<p>The core installation includes the Python libraries needed for the Rasterio,
+GeoPandas, NumPy, Xarray and other local processing helpers. It does not install
+the standalone GDAL command-line tools or GDAL Python bindings.</p>
+<h2 id="gdal-dependent-functions">GDAL-dependent functions<a class="headerlink" href="#gdal-dependent-functions" title="Permanent link">&para;</a></h2>
+<p>The core installation covers raster alignment, stacking, clipping, rasterizing,
+polygonizing, raster analysis and other local methods. Four functions need the
+standalone GDAL installation: <code>reproject_clip_resample_tiff</code> (gdalwarp),
+<code>calculate_slope</code> and <code>calculate_aspect</code> (gdaldem), and
+<code>idw_interpolation</code> (Python bindings). Use Conda for these functions, especially on Windows:</p>
 <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span>
 <span class="normal">2</span>
 <span class="normal">3</span>
-<span class="normal">4</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="n">conda</span> <span class="n">create</span> <span class="n">-n</span> <span class="n">pysatgeo</span> <span class="n">python</span><span class="p">=</span><span class="n">3</span><span class="p">.</span><span class="n">11</span> <span class="n">-y</span>
-<span class="n">conda</span> <span class="n">activate</span> <span class="n">pysatgeo</span>
-<span class="n">conda</span> <span class="n">install</span> <span class="n">-c</span> <span class="n">conda-forge</span> <span class="n">geopandas</span> <span class="n">rasterio</span> <span class="n">rioxarray</span> <span class="n">gdal</span> <span class="n">pyarrow</span> <span class="n">shapely</span> <span class="n">xarray</span> <span class="n">scikit-learn</span> <span class="n">matplotlib</span> <span class="n">mapclassify</span> <span class="n">scipy</span> <span class="n">pytest</span> <span class="n">-y</span>
-<span class="n">pip</span> <span class="n">install</span> <span class="n">pysatgeo</span>
+<span class="normal">4</span>
+<span class="normal">5</span></pre></div></td><td class="code"><div><pre><span></span><code>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>pysatgeo<span class="w"> </span>-c<span class="w"> </span>conda-forge<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.11<span class="w"> </span>gdal<span class="w"> </span>pip
+conda<span class="w"> </span>activate<span class="w"> </span>pysatgeo
+pip<span class="w"> </span>install<span class="w"> </span>pysatgeo
+gdalinfo<span class="w"> </span>--version
+python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from osgeo import gdal; print(gdal.VersionInfo())"</span>
 </code></pre></div></td></tr></table></div>
-<p>This is still a normal package install. The only difference is that the
-underlying geospatial dependencies come from Conda.</p>
-<h2 id="install-the-latest-unreleased-github-version">Install The Latest Unreleased GitHub Version<a class="headerlink" href="#install-the-latest-unreleased-github-version" title="Permanent link">&para;</a></h2>
-<p>If you want the current GitHub code without cloning the repo locally:</p>
-<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="n">pip</span> <span class="n">install</span> <span class="n">git</span><span class="p">+</span><span class="n">https</span><span class="p">://</span><span class="n">github</span><span class="p">.</span><span class="n">com</span><span class="p">/</span><span class="n">JPPereira93</span><span class="p">/</span><span class="n">pysatgeo</span><span class="p">.</span><span class="n">git</span>
+<p>If you already manage GDAL natively, its Python bindings must match that
+installation. The <code>gdal</code> extra is available for that setup, but it does not
+install the required native library or system commands:</p>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span></pre></div></td><td class="code"><div><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"pysatgeo[gdal]"</span>
 </code></pre></div></td></tr></table></div>
-<h2 id="install-from-source-for-development">Install From Source For Development<a class="headerlink" href="#install-from-source-for-development" title="Permanent link">&para;</a></h2>
-<p>Only use this if you are working on the repository itself and want local edits
-to affect the installed package:</p>
+<h2 id="optional-integrations">Optional integrations<a class="headerlink" href="#optional-integrations" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Extra</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gee</code></td>
+<td>Earth Engine and geemap for <code>pysatgeo.gee</code>; authenticate and initialize Earth Engine separately</td>
+</tr>
+<tr>
+<td><code>netcdf</code></td>
+<td>NetCDF4 file support through Xarray</td>
+</tr>
+<tr>
+<td><code>chunked</code></td>
+<td>Dask arrays for raster functions accepting a chunk size</td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td>Pytest for development</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span></pre></div></td><td class="code"><div><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"pysatgeo[gee,netcdf,chunked]"</span>
+</code></pre></div></td></tr></table></div>
+<h2 id="development-version">Development version<a class="headerlink" href="#development-version" title="Permanent link">&para;</a></h2>
+<p>Install directly from GitHub without cloning:</p>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span></pre></div></td><td class="code"><div><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/JPPereira93/pysatgeo.git
+</code></pre></div></td></tr></table></div>
+<p>For local development:</p>
 <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span>
 <span class="normal">2</span>
 <span class="normal">3</span>
-<span class="normal">4</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="n">git</span> <span class="n">clone</span> <span class="n">https</span><span class="p">://</span><span class="n">github</span><span class="p">.</span><span class="n">com</span><span class="p">/</span><span class="n">JPPereira93</span><span class="p">/</span><span class="n">pysatgeo</span><span class="p">.</span><span class="n">git</span>
-<span class="nb">cd </span><span class="n">pysatgeo</span>
-<span class="n">pip</span> <span class="n">install</span> <span class="n">-r</span> <span class="n">requirements</span><span class="p">.</span><span class="n">txt</span>
-<span class="n">pip</span> <span class="n">install</span> <span class="n">-e</span> <span class="p">.</span>
+<span class="normal">4</span></pre></div></td><td class="code"><div><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/JPPereira93/pysatgeo.git
+<span class="nb">cd</span><span class="w"> </span>pysatgeo
+pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[test]"</span>
+python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q
 </code></pre></div></td></tr></table></div>
-<h2 id="development-extras">Development Extras<a class="headerlink" href="#development-extras" title="Permanent link">&para;</a></h2>
-<p>To build docs, run checks, or work on the package locally:</p>
-<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">1</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="n">pip</span> <span class="n">install</span> <span class="n">-r</span> <span class="n">requirements_dev</span><span class="p">.</span><span class="n">txt</span>
-</code></pre></div></td></tr></table></div>
+<p>Use <code>conda env create -f environment.yml</code> for the fuller geospatial
+development environment.</p>
 
 
 
@@ -1055,7 +1069,7 @@ to affect the installed package:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="June 20, 2026 14:19:48 UTC"><span class="timeago" datetime="2026-06-20T14:19:48+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="June 20, 2026 14:19:48 UTC">2026-06-20</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="December 31, 2026 11:21:29 UTC"><span class="timeago" datetime="2026-12-31T11:21:29+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="December 31, 2026 11:21:29 UTC">2026-12-31</span>
   </span>
 
     
@@ -1101,7 +1115,7 @@ to affect the installed package:</p>
       <div class="md-copyright">
   
     <div class="md-copyright__highlight">
-      Copyright &copy; 2024 - 2024 Joao Pereira
+      Copyright &copy; Joao Pereira
     </div>
   
   
@@ -1125,10 +1139,10 @@ to affect the installed package:</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "search.highlight", "search.share"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "search.highlight", "search.share"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../js/timeago.min.js"></script>
       

@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -59,7 +59,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -741,7 +741,7 @@
   <a href="#pysatgeo.ranking" class="md-nav__link">
     <span class="md-ellipsis">
       
-        pysatgeo.ranking
+        ranking
       
     </span>
   </a>
@@ -752,7 +752,7 @@
   <a href="#pysatgeo.ranking.calculate_ahp_weights" class="md-nav__link">
     <span class="md-ellipsis">
       
-        calculate_ahp_weights()
+        calculate_ahp_weights
       
     </span>
   </a>
@@ -763,7 +763,7 @@
   <a href="#pysatgeo.ranking.create_ahp_matrix" class="md-nav__link">
     <span class="md-ellipsis">
       
-        create_ahp_matrix()
+        create_ahp_matrix
       
     </span>
   </a>
@@ -774,7 +774,7 @@
   <a href="#pysatgeo.ranking.normalize_custom_ranking" class="md-nav__link">
     <span class="md-ellipsis">
       
-        normalize_custom_ranking()
+        normalize_custom_ranking
       
     </span>
   </a>
@@ -911,7 +911,7 @@
   <a href="#pysatgeo.ranking" class="md-nav__link">
     <span class="md-ellipsis">
       
-        pysatgeo.ranking
+        ranking
       
     </span>
   </a>
@@ -922,7 +922,7 @@
   <a href="#pysatgeo.ranking.calculate_ahp_weights" class="md-nav__link">
     <span class="md-ellipsis">
       
-        calculate_ahp_weights()
+        calculate_ahp_weights
       
     </span>
   </a>
@@ -933,7 +933,7 @@
   <a href="#pysatgeo.ranking.create_ahp_matrix" class="md-nav__link">
     <span class="md-ellipsis">
       
-        create_ahp_matrix()
+        create_ahp_matrix
       
     </span>
   </a>
@@ -944,7 +944,7 @@
   <a href="#pysatgeo.ranking.normalize_custom_ranking" class="md-nav__link">
     <span class="md-ellipsis">
       
-        normalize_custom_ranking()
+        normalize_custom_ranking
       
     </span>
   </a>
@@ -977,16 +977,14 @@
 <h1 id="ranking-module">ranking module<a class="headerlink" href="#ranking-module" title="Permanent link">&para;</a></h1>
 
 
-  <div class="doc doc-object doc-module">
+<div class="doc doc-object doc-module">
+
+
 
 <a id="pysatgeo.ranking"></a>
     <div class="doc doc-contents first">
 
-      <p>Ranking and AHP helper functions.</p>
-
-
-
-  <div class="doc doc-children">
+        <p>Ranking and AHP helper functions.</p>
 
 
 
@@ -995,111 +993,175 @@
 
 
 
-  <div class="doc doc-object doc-function">
 
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
 
 
 <h2 id="pysatgeo.ranking.calculate_ahp_weights" class="doc doc-heading">
-<code class="highlight language-python"><span class="n">calculate_ahp_weights</span><span class="p">(</span><span class="n">ahp_matrix</span><span class="p">)</span></code>
-
+            <code class="highlight language-python"><span class="n">calculate_ahp_weights</span><span class="p">(</span><span class="n">ahp_matrix</span><span class="p">)</span></code>
 
 <a href="#pysatgeo.ranking.calculate_ahp_weights" class="headerlink" title="Permanent link">&para;</a></h2>
 
+
     <div class="doc doc-contents ">
 
-      <p>Calculate percentage weights from an AHP pairwise-comparison matrix.</p>
+        <p>Calculate percentage weights from an AHP pairwise-comparison matrix.</p>
 
-        <details class="quote">
-          <summary>Source code in <code>pysatgeo/ranking.py</code></summary>
-          <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">calculate_ahp_weights</span><span class="p">(</span><span class="n">ahp_matrix</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Calculate percentage weights from an AHP pairwise-comparison matrix.&quot;&quot;&quot;</span>
-    <span class="n">column_sums</span> <span class="o">=</span> <span class="n">ahp_matrix</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-    <span class="n">normalized_matrix</span> <span class="o">=</span> <span class="n">ahp_matrix</span><span class="o">.</span><span class="n">divide</span><span class="p">(</span><span class="n">column_sums</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>pysatgeo/ranking.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">calculate_ahp_weights</span><span class="p">(</span><span class="n">ahp_matrix</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Calculate percentage weights from an AHP pairwise-comparison matrix."""</span>
+    <span class="k">if</span> <span class="n">ahp_matrix</span><span class="o">.</span><span class="n">empty</span> <span class="ow">or</span> <span class="n">ahp_matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">ahp_matrix</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"AHP matrix must be non-empty and square"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="n">ahp_matrix</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">is_unique</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="n">ahp_matrix</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">is_unique</span>
+        <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="n">ahp_matrix</span><span class="o">.</span><span class="n">index</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">set</span><span class="p">(</span><span class="n">ahp_matrix</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"AHP matrix must contain the same unique row and column factors"</span>
+        <span class="p">)</span>
+    <span class="n">ahp_matrix</span> <span class="o">=</span> <span class="n">ahp_matrix</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">ahp_matrix</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">ahp_matrix</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">ahp_matrix</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="p">(</span><span class="n">values</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"AHP matrix entries must be positive and finite"</span><span class="p">)</span>
+    <span class="n">normalized_matrix</span> <span class="o">=</span> <span class="n">ahp_matrix</span><span class="o">.</span><span class="n">divide</span><span class="p">(</span><span class="n">ahp_matrix</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">weights</span> <span class="o">=</span> <span class="n">normalized_matrix</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">(</span><span class="n">weights</span> <span class="o">/</span> <span class="n">weights</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="o">*</span> <span class="mi">100</span>
-</code></pre></div>
-        </details>
+</code></pre></div></td></tr></table></div>
+            </details>
     </div>
 
-  </div>
+</div>
 
-
-
-  <div class="doc doc-object doc-function">
-
+<div class="doc doc-object doc-function">
 
 
 <h2 id="pysatgeo.ranking.create_ahp_matrix" class="doc doc-heading">
-<code class="highlight language-python"><span class="n">create_ahp_matrix</span><span class="p">(</span><span class="n">normalized_ranks</span><span class="p">)</span></code>
-
+            <code class="highlight language-python"><span class="n">create_ahp_matrix</span><span class="p">(</span><span class="n">normalized_ranks</span><span class="p">)</span></code>
 
 <a href="#pysatgeo.ranking.create_ahp_matrix" class="headerlink" title="Permanent link">&para;</a></h2>
 
+
     <div class="doc doc-contents ">
 
-      <p>Create an AHP pairwise-comparison matrix from normalized ranks.</p>
+        <p>Create an AHP pairwise-comparison matrix from positive ranks.</p>
 
-        <details class="quote">
-          <summary>Source code in <code>pysatgeo/ranking.py</code></summary>
-          <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">create_ahp_matrix</span><span class="p">(</span><span class="n">normalized_ranks</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create an AHP pairwise-comparison matrix from normalized ranks.&quot;&quot;&quot;</span>
-    <span class="n">factors</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">normalized_ranks</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
-    <span class="n">ahp_matrix</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">factors</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">factors</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
 
-    <span class="k">for</span> <span class="n">row_factor</span> <span class="ow">in</span> <span class="n">factors</span><span class="p">:</span>
-        <span class="k">for</span> <span class="n">col_factor</span> <span class="ow">in</span> <span class="n">factors</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">row_factor</span> <span class="o">==</span> <span class="n">col_factor</span><span class="p">:</span>
-                <span class="n">ahp_matrix</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">row_factor</span><span class="p">,</span> <span class="n">col_factor</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">ahp_matrix</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">row_factor</span><span class="p">,</span> <span class="n">col_factor</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="n">normalized_ranks</span><span class="p">[</span><span class="n">row_factor</span><span class="p">]</span> <span class="o">/</span> <span class="n">normalized_ranks</span><span class="p">[</span><span class="n">col_factor</span><span class="p">]</span>
-                <span class="p">)</span>
-
-    <span class="k">return</span> <span class="n">ahp_matrix</span>
-</code></pre></div>
-        </details>
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>pysatgeo/ranking.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">create_ahp_matrix</span><span class="p">(</span><span class="n">normalized_ranks</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Create an AHP pairwise-comparison matrix from positive ranks."""</span>
+    <span class="n">factors</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">normalized_ranks</span><span class="p">)</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">normalized_ranks</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="o">.</span><span class="n">size</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span> <span class="ow">or</span> <span class="p">(</span><span class="n">values</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Normalized ranks must be non-empty, positive and finite"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+        <span class="n">values</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">/</span> <span class="n">values</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:],</span> <span class="n">index</span><span class="o">=</span><span class="n">factors</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">factors</span>
+    <span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
     </div>
 
-  </div>
+</div>
 
-
-
-  <div class="doc doc-object doc-function">
-
+<div class="doc doc-object doc-function">
 
 
 <h2 id="pysatgeo.ranking.normalize_custom_ranking" class="doc doc-heading">
-<code class="highlight language-python"><span class="n">normalize_custom_ranking</span><span class="p">(</span><span class="n">ranking_data</span><span class="p">,</span> <span class="n">max_rank</span><span class="p">,</span> <span class="n">min_new_scale</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_new_scale</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span></code>
-
+            <code class="highlight language-python"><span class="n">normalize_custom_ranking</span><span class="p">(</span><span class="n">ranking_data</span><span class="p">,</span> <span class="n">max_rank</span><span class="p">,</span> <span class="n">min_new_scale</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_new_scale</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span></code>
 
 <a href="#pysatgeo.ranking.normalize_custom_ranking" class="headerlink" title="Permanent link">&para;</a></h2>
 
+
     <div class="doc doc-contents ">
 
-      <p>Normalize integer ranks into a new integer scoring scale.</p>
+        <p>Normalize ranks into a new integer scoring scale.</p>
 
-        <details class="quote">
-          <summary>Source code in <code>pysatgeo/ranking.py</code></summary>
-          <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">normalize_custom_ranking</span><span class="p">(</span>
-    <span class="n">ranking_data</span><span class="p">,</span> <span class="n">max_rank</span><span class="p">,</span> <span class="n">min_new_scale</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_new_scale</span><span class="o">=</span><span class="mi">9</span>
-<span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Normalize integer ranks into a new integer scoring scale.&quot;&quot;&quot;</span>
-    <span class="k">if</span> <span class="n">max_rank</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;max_rank must be greater than 1&quot;</span><span class="p">)</span>
 
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>pysatgeo/ranking.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 7</span>
+<span class="normal"> 8</span>
+<span class="normal"> 9</span>
+<span class="normal">10</span>
+<span class="normal">11</span>
+<span class="normal">12</span>
+<span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">normalize_custom_ranking</span><span class="p">(</span><span class="n">ranking_data</span><span class="p">,</span> <span class="n">max_rank</span><span class="p">,</span> <span class="n">min_new_scale</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_new_scale</span><span class="o">=</span><span class="mi">9</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Normalize ranks into a new integer scoring scale."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">max_rank</span><span class="p">)</span> <span class="ow">or</span> <span class="n">max_rank</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"max_rank must be greater than 1"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">([</span><span class="n">min_new_scale</span><span class="p">,</span> <span class="n">max_new_scale</span><span class="p">])</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+        <span class="ow">or</span> <span class="n">max_new_scale</span> <span class="o">&lt;</span> <span class="n">min_new_scale</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The new scale must be finite and increasing"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
+        <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="n">max_rank</span>
+        <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">ranking_data</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Ranks must be finite and between 1 and max_rank"</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">{</span>
         <span class="n">key</span><span class="p">:</span> <span class="n">min_new_scale</span>
         <span class="o">+</span> <span class="nb">int</span><span class="p">((</span><span class="n">value</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">max_rank</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">max_new_scale</span> <span class="o">-</span> <span class="n">min_new_scale</span><span class="p">))</span>
         <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">ranking_data</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
     <span class="p">}</span>
-</code></pre></div>
-        </details>
+</code></pre></div></td></tr></table></div>
+            </details>
     </div>
 
-  </div>
-
-
-
+</div>
 
 
 
@@ -1107,7 +1169,7 @@
 
     </div>
 
-  </div>
+</div>
 
 
 
@@ -1176,7 +1238,7 @@
       <div class="md-copyright">
   
     <div class="md-copyright__highlight">
-      Copyright &copy; 2024 - 2024 Joao Pereira
+      Copyright &copy; Joao Pereira
     </div>
   
   
@@ -1200,10 +1262,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "search.highlight", "search.share"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "search.highlight", "search.share"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../js/timeago.min.js"></script>
       

@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -59,7 +59,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -713,7 +713,7 @@
   <a href="#pysatgeo.sampling" class="md-nav__link">
     <span class="md-ellipsis">
       
-        pysatgeo.sampling
+        sampling
       
     </span>
   </a>
@@ -724,7 +724,7 @@
   <a href="#pysatgeo.sampling.generate_points_outside_polygons" class="md-nav__link">
     <span class="md-ellipsis">
       
-        generate_points_outside_polygons()
+        generate_points_outside_polygons
       
     </span>
   </a>
@@ -735,7 +735,7 @@
   <a href="#pysatgeo.sampling.generate_points_within_polygon" class="md-nav__link">
     <span class="md-ellipsis">
       
-        generate_points_within_polygon()
+        generate_points_within_polygon
       
     </span>
   </a>
@@ -746,7 +746,7 @@
   <a href="#pysatgeo.sampling.get_raster_values" class="md-nav__link">
     <span class="md-ellipsis">
       
-        get_raster_values()
+        get_raster_values
       
     </span>
   </a>
@@ -911,7 +911,7 @@
   <a href="#pysatgeo.sampling" class="md-nav__link">
     <span class="md-ellipsis">
       
-        pysatgeo.sampling
+        sampling
       
     </span>
   </a>
@@ -922,7 +922,7 @@
   <a href="#pysatgeo.sampling.generate_points_outside_polygons" class="md-nav__link">
     <span class="md-ellipsis">
       
-        generate_points_outside_polygons()
+        generate_points_outside_polygons
       
     </span>
   </a>
@@ -933,7 +933,7 @@
   <a href="#pysatgeo.sampling.generate_points_within_polygon" class="md-nav__link">
     <span class="md-ellipsis">
       
-        generate_points_within_polygon()
+        generate_points_within_polygon
       
     </span>
   </a>
@@ -944,7 +944,7 @@
   <a href="#pysatgeo.sampling.get_raster_values" class="md-nav__link">
     <span class="md-ellipsis">
       
-        get_raster_values()
+        get_raster_values
       
     </span>
   </a>
@@ -977,16 +977,14 @@
 <h1 id="sampling-module">sampling module<a class="headerlink" href="#sampling-module" title="Permanent link">&para;</a></h1>
 
 
-  <div class="doc doc-object doc-module">
+<div class="doc doc-object doc-module">
+
+
 
 <a id="pysatgeo.sampling"></a>
     <div class="doc doc-contents first">
 
-      <p>Sampling and point-generation helpers.</p>
-
-
-
-  <div class="doc doc-children">
+        <p>Sampling and point-generation helpers.</p>
 
 
 
@@ -995,72 +993,202 @@
 
 
 
-  <div class="doc doc-object doc-function">
 
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
 
 
 <h2 id="pysatgeo.sampling.generate_points_outside_polygons" class="doc doc-heading">
-<code class="highlight language-python"><span class="n">generate_points_outside_polygons</span><span class="p">(</span><span class="n">fire_polygons</span><span class="p">,</span> <span class="n">existing_points_gdf</span><span class="p">,</span> <span class="n">boundary_gdf</span><span class="p">,</span> <span class="n">spacing</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span></code>
-
+            <code class="highlight language-python"><span class="n">generate_points_outside_polygons</span><span class="p">(</span><span class="n">fire_polygons</span><span class="p">,</span> <span class="n">existing_points_gdf</span><span class="p">,</span> <span class="n">boundary_gdf</span><span class="p">,</span> <span class="n">spacing</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span></code>
 
 <a href="#pysatgeo.sampling.generate_points_outside_polygons" class="headerlink" title="Permanent link">&para;</a></h2>
 
+
     <div class="doc doc-contents ">
 
-      <p>Generate random points outside buffered polygons but within a boundary.</p>
+        <p>Sample points outside buffered polygons; spacing uses the fire CRS units.</p>
+<p>The output has the fire polygons' CRS and one point per existing point.
+Raises ValueError if there is no available sampling area.</p>
 
-        <details class="quote">
-          <summary>Source code in <code>pysatgeo/sampling.py</code></summary>
-          <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">generate_points_outside_polygons</span><span class="p">(</span>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>pysatgeo/sampling.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 60</span>
+<span class="normal"> 61</span>
+<span class="normal"> 62</span>
+<span class="normal"> 63</span>
+<span class="normal"> 64</span>
+<span class="normal"> 65</span>
+<span class="normal"> 66</span>
+<span class="normal"> 67</span>
+<span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
+<span class="normal"> 74</span>
+<span class="normal"> 75</span>
+<span class="normal"> 76</span>
+<span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
+<span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">generate_points_outside_polygons</span><span class="p">(</span>
     <span class="n">fire_polygons</span><span class="p">,</span> <span class="n">existing_points_gdf</span><span class="p">,</span> <span class="n">boundary_gdf</span><span class="p">,</span> <span class="n">spacing</span><span class="o">=</span><span class="mi">500</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Generate random points outside buffered polygons but within a boundary.&quot;&quot;&quot;</span>
-    <span class="n">buffered_polygons</span> <span class="o">=</span> <span class="n">fire_polygons</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="n">spacing</span><span class="p">)</span>
-    <span class="n">combined_buffered_area</span> <span class="o">=</span> <span class="n">buffered_polygons</span><span class="o">.</span><span class="n">union_all</span><span class="p">()</span>
-    <span class="n">boundary_polygon</span> <span class="o">=</span> <span class="n">boundary_gdf</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">union_all</span><span class="p">()</span>
-    <span class="n">minx</span><span class="p">,</span> <span class="n">miny</span><span class="p">,</span> <span class="n">maxx</span><span class="p">,</span> <span class="n">maxy</span> <span class="o">=</span> <span class="n">boundary_polygon</span><span class="o">.</span><span class="n">bounds</span>
+<span class="w">    </span><span class="sd">"""Sample points outside buffered polygons; spacing uses the fire CRS units.</span>
 
-    <span class="n">outside_points</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="sd">    The output has the fire polygons' CRS and one point per existing point.</span>
+<span class="sd">    Raises ValueError if there is no available sampling area.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">spacing</span><span class="p">)</span> <span class="ow">or</span> <span class="n">spacing</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"spacing must be non-negative"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">fire_polygons</span><span class="o">.</span><span class="n">crs</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">boundary_gdf</span><span class="o">.</span><span class="n">crs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Fire polygons and boundary must have a CRS"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">fire_polygons</span><span class="o">.</span><span class="n">crs</span><span class="o">.</span><span class="n">is_geographic</span> <span class="ow">and</span> <span class="n">spacing</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Buffering requires a projected CRS"</span><span class="p">)</span>
     <span class="n">target_count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">existing_points_gdf</span><span class="p">)</span>
-    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">outside_points</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">target_count</span><span class="p">:</span>
-        <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">minx</span><span class="p">,</span> <span class="n">maxx</span><span class="p">)</span>
-        <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">miny</span><span class="p">,</span> <span class="n">maxy</span><span class="p">)</span>
-        <span class="n">point</span> <span class="o">=</span> <span class="n">sg</span><span class="o">.</span><span class="n">Point</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">target_count</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span>
+            <span class="p">{</span><span class="s2">"fire_ocurrence"</span><span class="p">:</span> <span class="p">[]},</span> <span class="n">geometry</span><span class="o">=</span><span class="p">[],</span> <span class="n">crs</span><span class="o">=</span><span class="n">fire_polygons</span><span class="o">.</span><span class="n">crs</span>
+        <span class="p">)</span>
 
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">combined_buffered_area</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="n">point</span><span class="p">)</span> <span class="ow">and</span> <span class="n">boundary_polygon</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span>
-            <span class="n">point</span>
-        <span class="p">):</span>
-            <span class="n">outside_points</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">point</span><span class="p">)</span>
+    <span class="n">boundary</span> <span class="o">=</span> <span class="n">boundary_gdf</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">fire_polygons</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">union_all</span><span class="p">()</span>
+    <span class="n">excluded</span> <span class="o">=</span> <span class="n">fire_polygons</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="n">spacing</span><span class="p">)</span><span class="o">.</span><span class="n">union_all</span><span class="p">()</span>
+    <span class="n">available</span> <span class="o">=</span> <span class="n">boundary</span><span class="o">.</span><span class="n">difference</span><span class="p">(</span><span class="n">excluded</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">available</span><span class="o">.</span><span class="n">is_empty</span> <span class="ow">or</span> <span class="n">available</span><span class="o">.</span><span class="n">area</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No available sampling area outside buffered polygons"</span><span class="p">)</span>
+
+    <span class="c1"># Sample components proportional to area to avoid repeated rejection across</span>
+    <span class="c1"># large empty regions separating disjoint polygons.</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">polygon_parts</span><span class="p">(</span><span class="n">geometry</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">geometry</span><span class="o">.</span><span class="n">geom_type</span> <span class="o">==</span> <span class="s2">"Polygon"</span> <span class="ow">and</span> <span class="n">geometry</span><span class="o">.</span><span class="n">area</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="n">geometry</span>
+        <span class="k">elif</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">geometry</span><span class="p">,</span> <span class="s2">"geoms"</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">geometry</span><span class="o">.</span><span class="n">geoms</span><span class="p">:</span>
+                <span class="k">yield from</span> <span class="n">polygon_parts</span><span class="p">(</span><span class="n">part</span><span class="p">)</span>
+
+    <span class="n">polygons</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">polygon_parts</span><span class="p">(</span><span class="n">available</span><span class="p">))</span>
+    <span class="n">areas</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">part</span><span class="o">.</span><span class="n">area</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">polygons</span><span class="p">])</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">len</span><span class="p">(</span><span class="n">polygons</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">areas</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No valid polygonal sampling area"</span><span class="p">)</span>
+    <span class="n">probabilities</span> <span class="o">=</span> <span class="n">areas</span> <span class="o">/</span> <span class="n">areas</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">outside_points</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">max_attempts</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">10000</span><span class="p">,</span> <span class="n">target_count</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">)</span>
+    <span class="n">attempts</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">outside_points</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">target_count</span><span class="p">:</span>
+        <span class="n">polygon</span> <span class="o">=</span> <span class="n">polygons</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">polygons</span><span class="p">),</span> <span class="n">p</span><span class="o">=</span><span class="n">probabilities</span><span class="p">)]</span>
+        <span class="n">minx</span><span class="p">,</span> <span class="n">miny</span><span class="p">,</span> <span class="n">maxx</span><span class="p">,</span> <span class="n">maxy</span> <span class="o">=</span> <span class="n">polygon</span><span class="o">.</span><span class="n">bounds</span>
+        <span class="k">while</span> <span class="n">attempts</span> <span class="o">&lt;</span> <span class="n">max_attempts</span><span class="p">:</span>
+            <span class="n">attempts</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">point</span> <span class="o">=</span> <span class="n">sg</span><span class="o">.</span><span class="n">Point</span><span class="p">(</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">minx</span><span class="p">,</span> <span class="n">maxx</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">miny</span><span class="p">,</span> <span class="n">maxy</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">polygon</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="n">point</span><span class="p">):</span>
+                <span class="n">outside_points</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">point</span><span class="p">)</span>
+                <span class="k">break</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                <span class="s2">"Unable to sample requested points within the attempt limit"</span>
+            <span class="p">)</span>
 
     <span class="n">points_gdf</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span><span class="n">geometry</span><span class="o">=</span><span class="n">outside_points</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">fire_polygons</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
-    <span class="n">points_gdf</span><span class="p">[</span><span class="s2">&quot;fire_ocurrence&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">points_gdf</span><span class="p">[</span><span class="s2">"fire_ocurrence"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">return</span> <span class="n">points_gdf</span>
-</code></pre></div>
-        </details>
+</code></pre></div></td></tr></table></div>
+            </details>
     </div>
 
-  </div>
+</div>
 
-
-
-  <div class="doc doc-object doc-function">
-
+<div class="doc doc-object doc-function">
 
 
 <h2 id="pysatgeo.sampling.generate_points_within_polygon" class="doc doc-heading">
-<code class="highlight language-python"><span class="n">generate_points_within_polygon</span><span class="p">(</span><span class="n">polygon</span><span class="p">,</span> <span class="n">spacing</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="s1">&#39;EPSG:32629&#39;</span><span class="p">)</span></code>
-
+            <code class="highlight language-python"><span class="n">generate_points_within_polygon</span><span class="p">(</span><span class="n">polygon</span><span class="p">,</span> <span class="n">spacing</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="s1">'EPSG:32629'</span><span class="p">)</span></code>
 
 <a href="#pysatgeo.sampling.generate_points_within_polygon" class="headerlink" title="Permanent link">&para;</a></h2>
 
+
     <div class="doc doc-contents ">
 
-      <p>Generate regularly spaced points inside a polygon.</p>
+        <p>Generate regularly spaced interior points; spacing is in CRS units.</p>
 
-        <details class="quote">
-          <summary>Source code in <code>pysatgeo/sampling.py</code></summary>
-          <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">generate_points_within_polygon</span><span class="p">(</span><span class="n">polygon</span><span class="p">,</span> <span class="n">spacing</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="s2">&quot;EPSG:32629&quot;</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Generate regularly spaced points inside a polygon.&quot;&quot;&quot;</span>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>pysatgeo/sampling.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">generate_points_within_polygon</span><span class="p">(</span><span class="n">polygon</span><span class="p">,</span> <span class="n">spacing</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="s2">"EPSG:32629"</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Generate regularly spaced interior points; spacing is in CRS units."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">spacing</span><span class="p">)</span> <span class="ow">or</span> <span class="n">spacing</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"spacing must be positive"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">polygon</span><span class="o">.</span><span class="n">is_empty</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">polygon</span><span class="o">.</span><span class="n">is_valid</span> <span class="ow">or</span> <span class="n">polygon</span><span class="o">.</span><span class="n">area</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"polygon must be a non-empty valid area"</span><span class="p">)</span>
     <span class="n">minx</span><span class="p">,</span> <span class="n">miny</span><span class="p">,</span> <span class="n">maxx</span><span class="p">,</span> <span class="n">maxy</span> <span class="o">=</span> <span class="n">polygon</span><span class="o">.</span><span class="n">bounds</span>
     <span class="n">x_coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">minx</span><span class="p">,</span> <span class="n">maxx</span><span class="p">,</span> <span class="n">spacing</span><span class="p">)</span>
     <span class="n">y_coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">miny</span><span class="p">,</span> <span class="n">maxy</span><span class="p">,</span> <span class="n">spacing</span><span class="p">)</span>
@@ -1068,48 +1196,83 @@
     <span class="n">points_within_polygon</span> <span class="o">=</span> <span class="p">[</span><span class="n">point</span> <span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">points</span> <span class="k">if</span> <span class="n">polygon</span><span class="o">.</span><span class="n">contains</span><span class="p">(</span><span class="n">point</span><span class="p">)]</span>
 
     <span class="n">points_gdf</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span><span class="n">geometry</span><span class="o">=</span><span class="n">points_within_polygon</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">)</span>
-    <span class="n">points_gdf</span><span class="p">[</span><span class="s2">&quot;fire_ocurrence&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">points_gdf</span><span class="p">[</span><span class="s2">"fire_ocurrence"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
     <span class="k">return</span> <span class="n">points_gdf</span>
-</code></pre></div>
-        </details>
+</code></pre></div></td></tr></table></div>
+            </details>
     </div>
 
-  </div>
+</div>
 
-
-
-  <div class="doc doc-object doc-function">
-
+<div class="doc doc-object doc-function">
 
 
 <h2 id="pysatgeo.sampling.get_raster_values" class="doc doc-heading">
-<code class="highlight language-python"><span class="n">get_raster_values</span><span class="p">(</span><span class="n">input_raster_path</span><span class="p">,</span> <span class="n">input_points</span><span class="p">)</span></code>
-
+            <code class="highlight language-python"><span class="n">get_raster_values</span><span class="p">(</span><span class="n">input_raster_path</span><span class="p">,</span> <span class="n">input_points</span><span class="p">)</span></code>
 
 <a href="#pysatgeo.sampling.get_raster_values" class="headerlink" title="Permanent link">&para;</a></h2>
 
+
     <div class="doc doc-contents ">
 
-      <p>Sample raster values at point geometries from a GeoDataFrame.</p>
+        <p>Sample band 1 at points, transforming their CRS to the raster CRS.</p>
+<p>Points outside the raster or on NoData cells return NaN.</p>
 
-        <details class="quote">
-          <summary>Source code in <code>pysatgeo/sampling.py</code></summary>
-          <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_raster_values</span><span class="p">(</span><span class="n">input_raster_path</span><span class="p">,</span> <span class="n">input_points</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Sample raster values at point geometries from a GeoDataFrame.&quot;&quot;&quot;</span>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>pysatgeo/sampling.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_raster_values</span><span class="p">(</span><span class="n">input_raster_path</span><span class="p">,</span> <span class="n">input_points</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sample band 1 at points, transforming their CRS to the raster CRS.</span>
+
+<span class="sd">    Points outside the raster or on NoData cells return NaN.</span>
+<span class="sd">    """</span>
+    <span class="n">_check_points</span><span class="p">(</span><span class="n">input_points</span><span class="p">)</span>
     <span class="k">with</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">input_raster_path</span><span class="p">)</span> <span class="k">as</span> <span class="n">raster</span><span class="p">:</span>
-        <span class="k">return</span> <span class="p">[</span>
-            <span class="n">value</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-            <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">input_points</span><span class="o">.</span><span class="n">iterrows</span><span class="p">()</span>
-            <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">raster</span><span class="o">.</span><span class="n">sample</span><span class="p">([(</span><span class="n">row</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">row</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">y</span><span class="p">)])</span>
-        <span class="p">]</span>
-</code></pre></div>
-        </details>
+        <span class="k">if</span> <span class="n">raster</span><span class="o">.</span><span class="n">crs</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">input_points</span><span class="o">.</span><span class="n">crs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Raster and point data must both have a CRS"</span><span class="p">)</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">input_points</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">raster</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
+        <span class="n">coordinates</span> <span class="o">=</span> <span class="p">[(</span><span class="n">point</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">point</span><span class="o">.</span><span class="n">y</span><span class="p">)</span> <span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">points</span><span class="o">.</span><span class="n">geometry</span><span class="p">]</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="n">sample</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
+            <span class="n">coordinates</span><span class="p">,</span> <span class="n">raster</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">coordinates</span><span class="p">,</span> <span class="n">indexes</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">masked</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="p">):</span>
+            <span class="n">row</span><span class="p">,</span> <span class="n">col</span> <span class="o">=</span> <span class="n">raster</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">sample</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">row</span> <span class="o">&lt;</span> <span class="n">raster</span><span class="o">.</span><span class="n">height</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">col</span> <span class="o">&lt;</span> <span class="n">raster</span><span class="o">.</span><span class="n">width</span><span class="p">):</span>
+                <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">))</span>
+            <span class="k">elif</span> <span class="n">np</span><span class="o">.</span><span class="n">ma</span><span class="o">.</span><span class="n">is_masked</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+                <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">))</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">item</span><span class="p">())</span>
+        <span class="k">return</span> <span class="n">values</span>
+</code></pre></div></td></tr></table></div>
+            </details>
     </div>
 
-  </div>
-
-
-
+</div>
 
 
 
@@ -1117,7 +1280,7 @@
 
     </div>
 
-  </div>
+</div>
 
 
 
@@ -1186,7 +1349,7 @@
       <div class="md-copyright">
   
     <div class="md-copyright__highlight">
-      Copyright &copy; 2024 - 2024 Joao Pereira
+      Copyright &copy; Joao Pereira
     </div>
   
   
@@ -1210,10 +1373,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "search.highlight", "search.share"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.top", "search.highlight", "search.share"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../js/timeago.min.js"></script>
       
