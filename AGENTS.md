@@ -91,6 +91,14 @@ CI checks Linux, Windows and macOS, including native GDAL and core-wheel jobs.
 - Work on a feature branch and open a regular pull request targeting `main`.
   Describe the change, validation results and limitations. Keep generated
   artifacts, environments, datasets and credentials out of commits.
+- Create pull requests and post maintainer comments using GitHub CLI authenticated
+  as `JPPereira93`, or the maintainer's own signed-in GitHub web session. Do not
+  use the ChatGPT Codex Connector for these actions. Check that the pull request
+  and comment author is `JPPereira93` and that GitHub reports no acting GitHub
+  App (`performed_via_github_app` is null). CodeRabbit should keep its own bot
+  identity. If the personal session is unavailable, ask the maintainer to
+  authorize GitHub CLI using the official device-login flow; do not fall back
+  to the connector or request a personal access token in chat.
 - Address actionable CodeRabbit findings and request a new review after fixes
   by commenting `@coderabbitai review`. Do not treat AI review as a substitute
   for test evidence or maintainer review. Merge only with authorization and
