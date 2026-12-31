@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+version: 2
+
+reviews:
+  profile: chill
+  # Do not let automated approval replace maintainer review and CI.
+  auto_approvals:
+    enabled: false
+  auto_review:
+    enabled: true
+    # Match Terrio's quota-conscious approach: review on PR opening and
+    # request another review explicitly with @coderabbitai review after fixes.
+    auto_incremental_review: false
+    drafts: false
+  path_instructions:
+    - path: "pysatgeo/**/*.py"
+      instructions: |
+        Prioritize correctness, backward compatibility, security and data loss.
+        Check CRS transformations, grid alignment, resampling, mask and NoData
+        propagation, valid zero values, dtypes, band metadata, numerical edge
+        cases, resource lifetimes and documented file side effects as applicable.
+        Flag breaking public APIs, eager optional imports, unnecessary runtime
+        dependencies and significant performance regressions.
+        Prefer actionable findings over formatting-only comments.
+    - path: "tests/**/*.py"
+      instructions: |
+        Require focused regression coverage for behavior changes. Verify values,
+        metadata, edge cases and errors using small deterministic datasets.
+        Check that optional dependency skips are justified and that tests do
+        not need external data, cloud authentication or network access.
+    - path: "pyproject.toml"
+      instructions: |
+        Check supported Python versions, declared dependencies, optional extras
+        and matching package versions. Core installation must not require
+        native GDAL bindings or optional integration dependencies.
+    - path: ".github/workflows/**"
+      instructions: |
+        Check CI coverage, least-privilege permissions, secret handling,
+        command injection risks and reproducible builds. Protect the release
+        workflow from duplicate or unauthorized publishing and tag changes.
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
