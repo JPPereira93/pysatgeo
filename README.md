@@ -76,6 +76,7 @@ existing output path. Work on copies when using in-place functions.
 - [Documentation](https://jppereira93.github.io/pysatgeo/)
 - [Usage examples](https://jppereira93.github.io/pysatgeo/usage/)
 - [Contributing](CONTRIBUTING.md)
+- [AI contributor guidance](AGENTS.md)
 - [Changelog](CHANGELOG.md)
 - [Issues](https://github.com/JPPereira93/pysatgeo/issues)
 
