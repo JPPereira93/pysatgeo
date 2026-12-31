@@ -2,115 +2,80 @@
 
 [![PyPI version](https://img.shields.io/pypi/v/pysatgeo.svg)](https://pypi.org/project/pysatgeo/)
 [![conda-forge version](https://img.shields.io/conda/vn/conda-forge/pysatgeo.svg)](https://anaconda.org/conda-forge/pysatgeo)
+[![Linux build](https://github.com/JPPereira93/pysatgeo/actions/workflows/ubuntu.yml/badge.svg)](https://github.com/JPPereira93/pysatgeo/actions/workflows/ubuntu.yml)
 
-`pysatgeo` is a small Python package for raster and vector geospatial
-processing.
-
-## Current Scope
-
-The package is organized into a few focused modules:
-
-- `raster`: reprojection, clipping, stacking, alignment, polygonizing
-- `vector`: CRS assignment, format conversion, clipping, dissolve
-- `raster_analysis`: normalization, reclassification, clustering
-- `terrain`: DEM-related helpers such as slope and aspect
-- `sampling`: point generation and raster sampling
-- `ranking`: simple AHP-style ranking helpers
-- `styles`, `netcdf`, and `gee`: smaller utility modules
-
-## Project Status
-
-
-- Public imports are available from `pysatgeo` itself.
-- Top-level imports are resolved lazily to keep `import pysatgeo` lightweight.
-- Core behavior is covered by automated tests.
-- Old experimental modules that were not maintained or documented have been removed.
+A Python toolkit for raster and vector geospatial processing and Earth observation
+workflows, built on familiar scientific Python libraries.
 
 ## Installation
 
-If you want to install the published package as a normal dependency:
+Install the core package:
 
-```powershell
+```bash
 pip install pysatgeo
 ```
 
-Because the package depends on GDAL, `rasterio`, and `geopandas`, a Conda
-environment is usually the easiest setup, especially on Windows.
+For functions that call GDAL directly (including raster reprojection, alignment
+and some terrain processing), install the GDAL command-line tools and Python
+bindings in a compatible environment. Conda-forge is recommended:
 
-Example:
-
-```powershell
-conda create -n pysatgeo python=3.11 -y
+```bash
+conda create -n pysatgeo -c conda-forge python=3.11 gdal pip
 conda activate pysatgeo
-conda install -c conda-forge geopandas rasterio rioxarray gdal pyarrow shapely xarray scikit-learn matplotlib mapclassify scipy pytest -y
 pip install pysatgeo
 ```
 
-If you want the latest GitHub code without a local clone:
+Optional integrations are available with `pip install "pysatgeo[gee]"` (Google
+Earth Engine), `pip install "pysatgeo[netcdf]"` (NetCDF4), and
+`pip install "pysatgeo[chunked]"` (Dask-backed raster chunks).
 
-```powershell
-pip install git+https://github.com/JPPereira93/pysatgeo.git
-```
+See the [installation guide](https://jppereira93.github.io/pysatgeo/installation/)
+for details on these dependencies and installing the development version.
 
-If you are working from this repository:
-
-```powershell
-pip install -r requirements.txt
-pip install -e .
-```
-
-## Quick Start
-
-Import the package directly:
-
-```python
-import pysatgeo
-```
-
-Use functions from the top level:
+## Quick start
 
 ```python
 import pysatgeo
 
-pysatgeo.reproject_clip_resample_tiff(...)
-pysatgeo.assign_crs_to_vector(...)
+# Clip a raster to a vector area of interest.
+pysatgeo.clip_raster_all_pixels("image.tif", "aoi.geojson", "clipped.tif")
+
+# Normalize a raster using a fixed range.
+pysatgeo.normalize_raster_fixed_scale("clipped.tif", "normalized.tif", 0, 100)
 ```
 
-Module-level imports still work too:
+Both top-level functions and module-level imports are supported:
 
 ```python
-from pysatgeo.raster import reproject_clip_resample_tiff
-from pysatgeo.vector import assign_crs_to_vector
+from pysatgeo.raster import clip_raster_all_pixels
+from pysatgeo.vector import dissolve_vector
 ```
 
-## Development
+## Modules
 
-Run the test suite from the repository root:
+| Module | Operations |
+|---|---|
+| `raster` | Reproject, clip, align, stack, mosaic, split and polygonize rasters |
+| `vector` | Assign or convert CRS, convert formats, buffer, clip and dissolve vectors |
+| `raster_analysis` | Normalize, reclassify, calculate distances and cluster raster values |
+| `terrain` | DEM slope, aspect, interpolation and nodata filling |
+| `sampling` | Generate points and extract raster values |
+| `ranking` | AHP-style ranking and weights |
+| `styles` | Read QGIS color ramps |
+| `netcdf` | Extract NetCDF values and export tables |
+| `gee` | Earth Engine image preparation and tiled exports |
 
-```powershell
-conda run -n pysatgeo pytest -q
-```
+Some functions may modify input files in place; consult the function documentation
+before running them on original data.
 
-The current test suite covers:
+## Documentation and development
 
-- top-level package import behavior
-- raster and vector validation paths
-- raster sampling and analysis helpers
-- ranking helpers
-- NetCDF and style parsing utilities
-
-## Documentation
-
-Project documentation lives in the `docs/` folder and is published at:
-
-<https://JPPereira93.github.io/pysatgeo>
-
-The most useful pages are:
-
-- `docs/usage.md` for quick examples
-- `docs/installation.md` for environment setup
-- the API Reference pages for module docs
+- [Documentation](https://jppereira93.github.io/pysatgeo/)
+- [Usage examples](https://jppereira93.github.io/pysatgeo/usage/)
+- [Contributing](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md)
+- [Issues](https://github.com/JPPereira93/pysatgeo/issues)
 
 ## License
 
-MIT License
+MIT License.

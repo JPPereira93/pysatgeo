@@ -1,31 +1,37 @@
+name: Package installation
+
 on:
     push:
-        branches:
-            - main
-            - master
+        branches: [main, master]
     pull_request:
-        branches:
-            - main
-            - master
+        branches: [main, master]
 
-
-name: Linux installation
 jobs:
-    test-ubuntu:
-        runs-on: ubuntu-latest
+    wheel-smoke-test:
+        runs-on: ${{ matrix.os }}
         strategy:
             fail-fast: false
             matrix:
+                os: [ubuntu-latest, windows-latest, macos-latest]
                 python-version: ["3.11"]
-
         steps:
             - uses: actions/checkout@v4
-            - name: Set up Python
-              uses: actions/setup-python@v5
+            - uses: actions/setup-python@v5
               with:
                   python-version: ${{ matrix.python-version }}
-
-            - name: Install package
-              run: pip install --no-deps .
-            - name: Test import
-              run: python -c "import pysatgeo; print(pysatgeo.__version__)"
+            - name: Build and check distributions
+              run: |
+                  python -m pip install build twine
+                  python -m build
+                  python -m twine check dist/*
+            - name: Install wheel and test dependencies
+              run: python -c "import sys, subprocess; from pathlib import Path; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--only-binary=:all:', str(next(Path('dist').glob('*.whl'))), 'pytest'])"
+            - name: Check installed dependencies
+              run: python -m pip check
+            - name: Copy tests outside source checkout
+              run: python -c "import os, shutil; from pathlib import Path; shutil.copytree('tests', Path(os.environ['RUNNER_TEMP']) / 'pysatgeo-tests', dirs_exist_ok=True)"
+            - name: Test installed package from outside checkout
+              working-directory: ${{ runner.temp }}
+              run: |
+                  python -c "import pysatgeo; print(pysatgeo.__version__, pysatgeo.__file__)"
+                  python -m pytest -q pysatgeo-tests
